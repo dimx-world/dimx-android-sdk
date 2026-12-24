@@ -108,10 +108,14 @@ The messages come through Firebase Cloud Messaging, which takes two things more:
        android:value="true" />
    ```
 
-The user is asked nothing at the start. Once they have done something they
-would want to hear about, such as joining a program or scanning a receipt, the
-DimensionX page asks whether to tell them, and Android's own question follows
-a yes. A user who is signed out gets no messages, and nothing is shown while
+From Android 13 on, an app's notifications are off until the user allows them.
+The DimensionX page puts Android's question at the first start, after the one
+about the location. A signed-in user who refused is reminded by a small card on
+the page, a week later and then every 30 days, which leads to Android's question
+or to the app's notification settings. If your app backs up its data, leave
+the SDK's `Permissions.xml` (domain `sharedpref`) out of the backup:
+restored, it says that the question was already answered, and it never comes.
+A user who is signed out gets no messages, and nothing is shown while
 the app is open. A tap opens the message's page, an `https://go.dimx.world/d/...`
 link, in the activity of your app that takes such links, else in the one
 `setAppScreenActivity` names.
