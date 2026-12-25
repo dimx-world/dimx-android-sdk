@@ -118,7 +118,9 @@ restored, it says that the question was already answered, and it never comes.
 A user who is signed out gets no messages, and nothing is shown while
 the app is open. A tap opens the message's page, an `https://go.dimx.world/d/...`
 link, in the activity of your app that takes such links, else in the one
-`setAppScreenActivity` names.
+`setAppScreenActivity` names. Every message is in the user's wallet too, under
+Messages, and one they have read there, or on another phone, is taken off this
+one.
 
 ### An app with Firebase messages of its own
 
