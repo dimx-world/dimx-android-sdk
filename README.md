@@ -153,6 +153,81 @@ With push notifications on, the app collects a device identifier - Firebase's
 installation id, kept with the signed-in account to send its messages to.
 Declare it in Google Play's Data safety form.
 
+## Routes with the phone locked
+
+On a venue's map a visitor can ask for the way to a shop, and the route follows
+them as they walk. With this on, it goes on while the phone is locked or another
+app is in front: the app keeps receiving the location and scanning for the
+venue's beacons under a foreground service, and the service's notification is
+the route on the lock screen - where to, the distance left, the next step, a
+button that ends it - with the phone sounding or vibrating, as it is set to for
+notifications, at a new floor and on arrival. It is off unless the app turns it
+on:
+
+```java
+AppConfig config = new AppConfig();
+config.setRouteGuidanceEnabled(true);
+Context.initializeWithConfig(getApplicationContext(), config);
+```
+
+and declares, in its own `AndroidManifest.xml`, the service with the two
+permissions a location foreground service takes. They are not in the SDK's
+manifest, because Google Play asks every app that names a foreground service
+what it is for:
+
+```xml
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+<application>
+    <service
+        android:name="world.dimx.core.RouteGuidanceService"
+        android:exported="false"
+        android:foregroundServiceType="location" />
+</application>
+```
+
+Without the service and the first two the switch does nothing, and the log says
+what is missing. The two location permissions are in the SDK's manifest already
+and merge in either way; they are repeated beside the service because Android's
+lint reads what a service's type takes from the manifest that declares the
+service, and reports an error where they are not (`ForegroundServicePermission`).
+
+One more line is the app's to add or leave out:
+
+```xml
+<uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+```
+
+With it, on Android 16 and later, a followed route's notification asks to be
+shown as a Live Update - Android's kind for navigation in progress, which the
+system puts before the other notifications and can show on the lock screen and
+as a chip in the status bar, the distance left being the chip's text. How much
+of that a phone shows is its maker's: a Galaxy S24 on Android 17 gave the route
+a card of its own in the notification shade and its icon, with no chip, in the
+status bar. Without it the route is an ordinary notification, which a lock
+screen set to show icons alone - a Samsung's, as it comes - shows as its icon
+until it is tapped. It is an install-time permission: nobody is asked for it.
+
+The service starts only when the visitor starts a route that follows them,
+while the app is on screen, and the app needs no background location for it. It
+ends with the route - at the shop, when the visitor ends it on the map, with the
+notification's button or by swiping the notification away, or removes the app
+from the recent ones - and by itself when, with the page off screen, it has had
+no position for a minute. Where the user has not allowed the app's notifications,
+nothing runs off screen and a route is what the map shows; turned off while a
+route is up, they end it there. A route whose notification the visitor swiped
+away stays on the map and is not put back on the lock screen; the next route
+they start is. The phone sounds or vibrates only while the app is off screen. A
+tap on the notification opens the map with the route, in the activity
+`setAppScreenActivity` names.
+
+In the Play Console the service is declared under *App content*: the type
+*location*, the use case *Background Location Updates: Navigation*, and a video
+of a visitor starting a route and following it with the phone locked.
+
 ## The Live View cover
 
 While the camera starts - a second or two on some phones - the AR screen
